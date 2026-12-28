@@ -1,0 +1,25 @@
+[package]
+name = "jink"
+description = "Sends every link to the right browser"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+jink-core.workspace = true
+jink-platform.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+url.workspace = true
+sys-locale = "0.3"
+tauri = { version = "2.13", features = ["tray-icon", "image-png"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+
+[target.'cfg(windows)'.dependencies]
+tauri-plugin-single-instance = "2"
