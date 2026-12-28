@@ -1,0 +1,5 @@
+# Everyone builds with the same compiler. Raise it on purpose, together with a test run.
+[toolchain]
+channel = "1.96.1"
+profile = "minimal"
+components = ["clippy", "rustfmt"]

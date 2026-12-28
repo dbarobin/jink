@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+members = ["crates/jink-core", "crates/jink-platform", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.96"
+license = "MIT"
+repository = "https://github.com/dbarobin/jink"
+
+[workspace.dependencies]
+jink-core = { path = "crates/jink-core" }
+jink-platform = { path = "crates/jink-platform" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+url = { version = "2", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+tempfile = "3"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+panic = "abort"
+
+# Stripping leaves proc-macro libraries misaligned, and macOS 27 refuses to load them.
+[profile.release.build-override]
+strip = false

@@ -1,0 +1,129 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: macos-latest, target: aarch64-apple-darwin, arch: aarch64, bundles: "app,dmg" }
+          - { os: macos-latest, target: x86_64-apple-darwin, arch: x64, bundles: "app,dmg" }
+          - { os: windows-latest, target: x86_64-pc-windows-msvc, arch: x64, bundles: "nsis,msi" }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check that the tag matches the version
+        run: node scripts/version.mjs --check "${GITHUB_REF_NAME#v}"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: rustup toolchain install # the version in rust-toolchain.toml
+      - run: rustup target add ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - run: npm ci
+
+      # Without these secrets the app is signed ad hoc and not notarized.
+      - name: Set up Apple signing
+        if: runner.os == 'macOS'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          [[ -n "$APPLE_CERTIFICATE" ]] || { echo "No certificate: signing ad hoc."; exit 0; }
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            { echo "$name<<JINK_EOF"; echo "${!name}"; echo "JINK_EOF"; } >> "$GITHUB_ENV"
+          done
+
+      - run: npx tauri build --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+
+      - name: Collect the installers
+        run: |
+          mkdir out
+          version="${GITHUB_REF_NAME#v}"
+          bundle="target/${{ matrix.target }}/release/bundle"
+          if [[ "$RUNNER_OS" == macOS ]]; then
+            cp "$bundle/dmg/Jink_${version}_${{ matrix.arch }}.dmg" out/
+            tar -C "$bundle/macos" -czf "out/Jink_${version}_${{ matrix.arch }}.app.tar.gz" Jink.app
+          else
+            cp "$bundle"/nsis/*-setup.exe "$bundle"/msi/*.msi out/
+          fi
+          ls -l out
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.target }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: out
+          merge-multiple: true
+      - name: Write checksums
+        working-directory: out
+        run: |
+          sha256sum * > ../SHA256SUMS.txt
+          mv ../SHA256SUMS.txt .
+          cat SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" out/* --verify-tag --generate-notes --title "Jink $GITHUB_REF_NAME"
+
+  cask:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - name: Point the Homebrew cask at this release
+        run: |
+          scripts/update-cask.sh "${GITHUB_REF_NAME#v}"
+          git diff --quiet && { echo "Already up to date."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update cask to ${GITHUB_REF_NAME#v}"
+          git push
+
+  # The downloads on https://2040.ai/jink. Without the secrets, the website links to GitHub instead.
+  r2:
+    needs: release
+    runs-on: ubuntu-latest
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Upload the installers to Cloudflare R2
+        run: |
+          [[ -n "$R2_ACCESS_KEY_ID" ]] || { echo "::notice::No R2 secrets: skipped."; exit 0; }
+          npm run upload:r2

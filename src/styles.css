@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* Cool graphite. The beam, electric blue to ice, marks the route a link is taking. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --chrome: #f6f8fb;
+  --fill: #f0f3f7;
+  --fill-strong: #e4e9f0;
+  --line: #e6eaf0;
+  --track: #d2dae5;
+  --ink: #0b0f17;
+  --muted: #5c6678;
+  --live: #2f5bff;
+  --live-end: #14b8ea;
+  --live-ink: #2549dc;
+  --live-soft: #edf2ff;
+  --glow: transparent;
+  --danger: #95590a;
+  --lift: 0 0 0 1px rgb(11 15 23 / 0.05), 0 12px 32px -10px rgb(20 35 70 / 0.24);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0c11;
+  --chrome: #10131a;
+  --fill: #151922;
+  --fill-strong: #212735;
+  --line: #1d222d;
+  --track: #2d3546;
+  --ink: #eef2f8;
+  --muted: #8d98ab;
+  --live: #4b7bff;
+  --live-end: #5fe6ff;
+  --live-ink: #8fb2ff;
+  --live-soft: #121a30;
+  --glow: rgb(75 140 255 / 0.55);
+  --danger: #e8b563;
+  --lift: 0 0 0 1px rgb(255 255 255 / 0.07), 0 20px 48px -12px rgb(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-chrome: var(--chrome);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-track: var(--track);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-live: var(--live);
+  --color-live-ink: var(--live-ink);
+  --color-live-soft: var(--live-soft);
+  --color-danger: var(--danger);
+  --shadow-lift: var(--lift);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, "Cascadia Mono", Consolas, monospace;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+  overflow: hidden;
+}
+input { user-select: text; -webkit-user-select: text; }
+@layer base {
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+}
+/* The visible part of a picker shows the focus of the select on top of it. */
+.picker:has(select:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@layer components {
+  .field {
+    @apply h-9 w-full min-w-0 rounded-lg bg-fill px-3 text-ink placeholder:text-muted;
+  }
+}
+
+/* A selected segment is lighter than its groove in both themes. */
+:root[data-theme="dark"] .dark-raise { background: var(--fill-strong); }
+
+/* The editor slides in beside the map, so the route stays in view. */
+dialog.sheet {
+  margin: 0 0 0 auto;
+  height: 100%;
+  max-height: none;
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@starting-style {
+  dialog.sheet[open] { transform: translateX(40px); }
+}
+dialog.sheet::backdrop { background: rgb(11 15 23 / 0.2); }
+:root[data-theme="dark"] dialog.sheet::backdrop { background: rgb(3 4 7 / 0.6); }
+
+/* A link runs down the trunk, changes lanes, and arrives. */
+.beam { background: linear-gradient(90deg, var(--live), var(--live-end)); }
+.lit:not(.curve) { box-shadow: 0 0 14px var(--glow); }
+.lit { transform-origin: left top; }
+.trunk.lit { animation: grow-y 0.16s linear both; animation-delay: calc(var(--at, 0) * 60ms); }
+.curve.lit path { stroke-dasharray: 48; animation: draw 0.16s linear both; animation-delay: calc(var(--at, 0) * 60ms + 80ms); }
+.leader.lit { animation: grow-x 0.24s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--at, 0) * 60ms + 220ms); }
+@keyframes grow-y { from { transform: scaleY(0); } }
+@keyframes grow-x { from { transform: scaleX(0); } }
+@keyframes draw { from { stroke-dashoffset: 48; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition: none !important; animation: none !important; }
+}
