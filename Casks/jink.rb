@@ -3,8 +3,8 @@ cask "jink" do
 
   # Filled in by scripts/update-cask.sh once a release is published.
   version "0.1.0"
-  sha256 arm:   "0000000000000000000000000000000000000000000000000000000000000000",
-         intel: "0000000000000000000000000000000000000000000000000000000000000000"
+  sha256 arm:   "f070c6b531226a0d29daa6806fa7b411d12b315324cae8e30b3e559a5bc47c22",
+         intel: "f02141ebb0cf0fea3f198e130e69e31877732d0ca08f5f2e9d750226b7fe7481"
 
   url "https://github.com/dbarobin/jink/releases/download/v#{version}/Jink_#{version}_#{arch}.dmg"
   name "Jink"
