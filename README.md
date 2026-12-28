@@ -4,7 +4,7 @@
 
 # Jink
 
-**Every link opens in the right browser.**
+**Every link knows its way.**
 
 [Website](https://2040.ai/jink) · [Download](#install) · [Donate](https://ko-fi.com/robinwen) · [简体中文](README_cn.md)
 

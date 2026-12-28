@@ -4,7 +4,7 @@
 
 # Jink
 
-**每个链接，都在对的浏览器里打开。**
+**每个链接，都认得路。**
 
 [官网](https://2040.ai/jink/zh) · [下载](#安装) · [捐赠](https://ko-fi.com/robinwen) · [English](README.md)
 
