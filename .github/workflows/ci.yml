@@ -21,8 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Intel, because macos-latest can wait in the queue until GitHub gives up.
-        os: [macos-26-intel, windows-latest]
+        # Not macos-latest, which can wait in the queue until GitHub gives up.
+        os: [macos-26, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
