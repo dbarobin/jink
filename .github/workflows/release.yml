@@ -3,6 +3,9 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  # Builds the installers without publishing them, to try out changes to this file.
+  pull_request:
+    paths: [.github/workflows/release.yml]
 
 permissions:
   contents: read
@@ -10,10 +13,13 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - { os: macos-latest, target: aarch64-apple-darwin, arch: aarch64, bundles: "app,dmg" }
           - { os: macos-latest, target: x86_64-apple-darwin, arch: x64, bundles: "app,dmg" }
+          - { os: macos-26-intel, target: aarch64-apple-darwin, arch: aarch64, bundles: "app,dmg" }
+          - { os: macos-26-intel, target: x86_64-apple-darwin, arch: x64, bundles: "app,dmg" }
           - { os: windows-latest, target: x86_64-pc-windows-msvc, arch: x64, bundles: "nsis,msi" }
     runs-on: ${{ matrix.os }}
     defaults:
@@ -22,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Check that the tag matches the version
+        if: github.ref_type == 'tag'
         run: node scripts/version.mjs --check "${GITHUB_REF_NAME#v}"
       - uses: actions/setup-node@v7
         with:
@@ -29,9 +36,7 @@ jobs:
           cache: npm
       - run: rustup toolchain install # the version in rust-toolchain.toml
       - run: rustup target add ${{ matrix.target }}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.target }}
+      # No Rust cache: GitHub keeps the caches of a tag from all other tags, so saving one only costs time.
       - run: npm ci
 
       # Without these secrets the app is signed ad hoc and not notarized.
@@ -55,7 +60,7 @@ jobs:
       - name: Collect the installers
         run: |
           mkdir out
-          version="${GITHUB_REF_NAME#v}"
+          version="$(node -p 'require("./package.json").version')"
           bundle="target/${{ matrix.target }}/release/bundle"
           if [[ "$RUNNER_OS" == macOS ]]; then
             cp "$bundle/dmg/Jink_${version}_${{ matrix.arch }}.dmg" out/
@@ -66,12 +71,13 @@ jobs:
           ls -l out
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.target }}
+          name: ${{ matrix.target }}-${{ matrix.os }}
           path: out/*
           if-no-files-found: error
 
   release:
     needs: build
+    if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
       contents: write
