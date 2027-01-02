@@ -2,14 +2,22 @@ use crate::state::{system_is_chinese, AppState, Preview};
 use crate::{tray, window};
 use jink_core::{catalog, matcher::Matcher, router, store, AppRef, Condition, Config};
 use jink_platform::{data_url, native, DefaultStatus, InstalledBrowser, RequestOutcome};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 use tauri::{AppHandle, State};
 use tauri_plugin_autostart::ManagerExt;
 use tauri_plugin_dialog::DialogExt;
 
 /// Also in README.md and README_cn.md.
-const DONATE_URL: &str = "https://ko-fi.com/robinwen";
+const SPONSORS_URL: &str = "https://github.com/sponsors/dbarobin";
+const KOFI_URL: &str = "https://ko-fi.com/robinwen";
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DonationSite {
+    GitHub,
+    Kofi,
+}
 
 type Shared<'a> = State<'a, Arc<AppState>>;
 
@@ -98,8 +106,12 @@ pub fn source_apps() -> SourceApps {
 
 /// Goes through the rules like any other link: the system would hand it back to Jink.
 #[tauri::command]
-pub fn open_donation(state: Shared) -> Result<(), String> {
-    let url = jink_platform::parse_link(DONATE_URL).ok_or("invalid link")?;
+pub fn open_donation(state: Shared, site: DonationSite) -> Result<(), String> {
+    let address = match site {
+        DonationSite::GitHub => SPONSORS_URL,
+        DonationSite::Kofi => KOFI_URL,
+    };
+    let url = jink_platform::parse_link(address).ok_or("invalid link")?;
     state.try_open_link(&url, None)
 }
 
