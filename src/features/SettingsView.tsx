@@ -1,4 +1,4 @@
-import { Coffee } from "lucide-react";
+import { Coffee, Heart } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, Logo, Segmented, Switch } from "../components/ui";
 import { api } from "../lib/api";
@@ -84,7 +84,8 @@ export function SettingsView({ snapshot, onChange, onPatch, onReload, notify, at
           <Button onClick={() => void importBackup()}>{t.import}</Button>
         </Row>
         <Row title={t.donate} hint={t.donateHint}>
-          <Button onClick={() => void attempt(api.openDonation)}><Coffee size={14} aria-hidden />{t.donateAction}</Button>
+          <Button onClick={() => void attempt(() => api.openDonation("github"))}><Heart size={14} aria-hidden />GitHub Sponsors</Button>
+          <Button onClick={() => void attempt(() => api.openDonation("kofi"))}><Coffee size={14} aria-hidden />Ko-fi</Button>
         </Row>
         <p className="mt-6 flex items-center gap-2 text-xs text-muted"><Logo className="size-4 text-live" />Jink {snapshot.version}</p>
       </div>

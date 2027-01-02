@@ -12,5 +12,5 @@ export const api = {
   setAutostart: (enabled: boolean) => invoke<boolean>("set_autostart", { enabled }),
   exportConfig: () => invoke<boolean>("export_config"),
   importConfig: () => invoke<Config | null>("import_config"),
-  openDonation: () => invoke<void>("open_donation"),
+  openDonation: (site: "github" | "kofi") => invoke<void>("open_donation", { site }),
 };
