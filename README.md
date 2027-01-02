@@ -6,7 +6,7 @@
 
 **Every link knows its way.**
 
-[Website](https://2040.ai/jink) · [Download](#install) · [Donate](https://ko-fi.com/robinwen) · [简体中文](README_cn.md)
+[Website](https://2040.ai/jink) · [Download](#install) · [Sponsor](https://github.com/sponsors/dbarobin) · [Donate](https://ko-fi.com/robinwen) · [简体中文](README_cn.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/rules-en-dark.png">
@@ -86,7 +86,7 @@ Found a bug or missing an app or browser? [Open an issue](https://github.com/dba
 
 ## Support
 
-If Jink saves you some copying and pasting, you can [buy me a coffee on Ko-fi](https://ko-fi.com/robinwen).
+If Jink saves you some copying and pasting, you can [sponsor me on GitHub](https://github.com/sponsors/dbarobin) or [buy me a coffee on Ko-fi](https://ko-fi.com/robinwen).
 
 ## License
 
